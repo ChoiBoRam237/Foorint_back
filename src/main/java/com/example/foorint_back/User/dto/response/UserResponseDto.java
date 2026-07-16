@@ -1,0 +1,34 @@
+package com.example.foorint_back.User.dto.response;
+
+import com.example.foorint_back.User.enums.LoginType;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class UserResponseDto {
+
+    @Schema(name = "accessToken", example = "accessToken")
+    private String accessToken;
+
+    @Schema(name = "refreshToken", example = "refreshToken")
+    private String refreshToken;
+
+    @Schema(name = "userCode", example = "1")
+    private Long userCode;
+
+    @Schema(name = "name", example = "카카오")
+    private String name;
+
+    @Schema(name = "email", example = "abc@example.com")
+    private String email;
+
+    @Schema(name = "profileImgUrl", example = "aaa.png")
+    private String profileImgUrl;
+
+    @Schema(name = "loginType", example = "KAKAO")
+    private LoginType loginType; // 구글로 로그인 했는지 카카오로 했는지 구분값
+}

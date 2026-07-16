@@ -1,0 +1,53 @@
+package com.example.foorint_back.Jwt.controller;
+
+import com.example.foorint_back.Common.response.CommonApiResponse;
+import com.example.foorint_back.Jwt.service.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/v3/api/token")
+@Tag(name = "Token", description = "Token 관련 API")
+public class JwtController {
+    private final JwtService jwtService;
+
+    @SecurityRequirement(name = "BearerAuth")
+    @Operation(summary = "액세스 토큰 갱신 API", description = "refresh token으로 access token을 갱신합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "true",
+            description = "액세스 토큰 갱신 성공",
+            content = @Content(
+                examples = @ExampleObject(
+                    value = """
+                            {
+                                "accessToken": "agdaaddfajfd="
+                            }
+                            """
+                )
+            )
+        )
+    })
+    @GetMapping("/refresh")
+    public ResponseEntity<?> refresh(@RequestHeader("Authorization") String authorization) {
+        String refreshToken = authorization.replace("Bearer ", "");
+        String newAccessToken = jwtService.refreshAccessToken(refreshToken);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.builder()
+                .success(true)
+                .message("엑세스 토큰 재발급 성공")
+                .data(newAccessToken)
+                .build()
+        );
+    }
+}
