@@ -3,6 +3,7 @@ package com.example.foorint_back.Login.controller;
 import com.example.foorint_back.Common.exception.CustomException;
 import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.Common.response.CommonApiResponse;
+import com.example.foorint_back.Jwt.JwtTokenProvider;
 import com.example.foorint_back.Jwt.service.JwtService;
 import com.example.foorint_back.Login.dto.request.GoogleRequestDto;
 import com.example.foorint_back.Login.dto.request.KakaoRequestDto;
@@ -37,13 +38,14 @@ public class LoginController {
     private final GoogleService googleService;
     private final UserService userService;
     private final JwtService jwtService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     private final UserRepository userRepository;
 
     @Operation(summary = "카카오 로그인 API", description = "카카오 로그인 후 code로 사용자 정보를 가져옵니다.")
     @ApiResponses({
         @ApiResponse(
-            responseCode = "true",
+            responseCode = "200",
             description = "카카오 로그인 성공",
             content = @Content(
                 schema = @Schema(
@@ -53,7 +55,7 @@ public class LoginController {
         )
     })
     @PostMapping("/kakao")
-    public ResponseEntity<?> kakaoLogin(@RequestBody KakaoRequestDto dto) {
+    public ResponseEntity<CommonApiResponse<UserResponseDto>> kakaoLogin(@RequestBody KakaoRequestDto dto) {
         KakaoUserInfoResponseDto kakaoUserInfo = kakaoService.getUserInfo(dto.getAccessToken());
         User user;
 
@@ -64,7 +66,7 @@ public class LoginController {
         } else {
             UserRequestDto requestDto = UserRequestDto.builder()
                 .socialId(String.valueOf(kakaoUserInfo.getId()))
-                .name(kakaoUserInfo.getKakaoAccount().getName())
+                .name(kakaoUserInfo.getKakaoAccount().getProfile().getNickName())
                 .email(kakaoUserInfo.getKakaoAccount().getEmail())
                 .profileImgUrl(kakaoUserInfo.getKakaoAccount().getProfile().getProfileImageUrl())
                 .loginType(LoginType.KAKAO)
@@ -86,7 +88,7 @@ public class LoginController {
                 .build();
 
         return ResponseEntity.ok(
-            CommonApiResponse.builder()
+            CommonApiResponse.<UserResponseDto>builder()
                 .success(true)
                 .message("카카오 로그인 성공")
                 .data(responseDto)
@@ -97,7 +99,7 @@ public class LoginController {
     @Operation(summary = "구글 로그인 API", description = "구글 로그인 후 idToken으로 사용자 정보를 가져옵니다.")
     @ApiResponses({
         @ApiResponse(
-            responseCode = "true",
+            responseCode = "200",
             description = "구글 로그인 성공",
             content = @Content(
                 schema = @Schema(
@@ -107,7 +109,7 @@ public class LoginController {
         )
     })
     @PostMapping("/google")
-    public ResponseEntity<?> googleLogin(@RequestBody GoogleRequestDto dto) throws Exception {
+    public ResponseEntity<CommonApiResponse<UserResponseDto>> googleLogin(@RequestBody GoogleRequestDto dto) throws Exception {
         GoogleUserInfoResponseDto googleUserInfo = googleService.getUserInfo(dto.getIdToken());
         User user;
 
@@ -140,7 +142,7 @@ public class LoginController {
                 .build();
 
         return ResponseEntity.ok(
-            CommonApiResponse.builder()
+            CommonApiResponse.<UserResponseDto>builder()
                 .success(true)
                 .message("구글 로그인 성공")
                 .data(responseDto)

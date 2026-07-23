@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.*;
 
 @Builder
-@Getter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)

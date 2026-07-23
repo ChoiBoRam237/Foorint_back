@@ -63,6 +63,7 @@ public class JwtTokenProvider {
 
             return true;
         } catch (JwtException | IllegalArgumentException e) {
+            System.out.println("검증 실패 : " + e);
             return false;
         }
     }
