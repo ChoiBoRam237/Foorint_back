@@ -1,0 +1,108 @@
+package com.example.foorint_back.FootPrint.service;
+
+import com.example.foorint_back.Category.dto.response.CategoryResponseDto;
+import com.example.foorint_back.Common.exception.CustomException;
+import com.example.foorint_back.Common.exception.ErrorCode;
+import com.example.foorint_back.Common.response.CommonImgResponse;
+import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
+import com.example.foorint_back.FootPrint.dto.response.FootPrintDetailResponseDto;
+import com.example.foorint_back.Category.entity.Category;
+import com.example.foorint_back.FootPrint.entity.FootPrint;
+import com.example.foorint_back.FootPrint.entity.FootPrintImg;
+import com.example.foorint_back.Category.repository.CategoryRepository;
+import com.example.foorint_back.FootPrint.repository.FootPrintImgRepository;
+import com.example.foorint_back.FootPrint.repository.FootPrintRepository;
+import com.example.foorint_back.User.entity.User;
+import com.example.foorint_back.User.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class FootPrintService {
+    private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
+    private final FootPrintRepository footPrintRepository;
+    private final FootPrintImgRepository footPrintImgRepository;
+    private final FootPrintImgService footPrintImgService;
+
+    @Transactional // 발자국 생성 Service
+    public FootPrint generateFoorint(Long userCode, FootPrintRequestDto dto) {
+        System.out.println("title : " + dto.getTitle());
+        System.out.println("startDate : " + dto.getStartDate());
+        System.out.println("endDate : " + dto.getEndDate());
+        User user = userRepository.findById(userCode)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        Category category = categoryRepository.findById((dto.getCategoryCode()))
+            .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
+
+
+        // 정보 저장
+        FootPrint footPrint = FootPrint.builder()
+            .user(user)
+            .title(dto.getTitle())
+            .location(dto.getLocation())
+            .startDate(dto.getStartDate())
+            .endDate(dto.getEndDate())
+            .category(category)
+            .description(dto.getDescription())
+            .build();
+        FootPrint savedFoorint = footPrintRepository.save(footPrint);
+
+        // 이미지 있을 때만 이미지 저장
+        if (dto.getImgList() != null && !dto.getImgList().isEmpty()) {
+            // 이미지 저장
+            List<String> imgUrl = footPrintImgService.savedFoorintImg(dto.getImgList());
+            for (String img : imgUrl) {
+                FootPrintImg footPrintImg = FootPrintImg.builder()
+                    .user(user)
+                    .footPrint(savedFoorint)
+                    .folderName("/uploads/")
+                    .imgUrl(img)
+                    .build();
+                footPrintImgRepository.save(footPrintImg);
+            }
+        }
+
+        return savedFoorint;
+    }
+
+    @Transactional // 특정 발자국 상세 조회 Service
+    public FootPrintDetailResponseDto findByFootPrintCode(Long footPrintCode) {
+        FootPrint footPrint = footPrintRepository.findById(footPrintCode)
+            .orElseThrow(() -> new CustomException(ErrorCode.FOOTPRINT_NOT_FOUND));
+        List<FootPrintImg> footPrintImgList = footPrintImgRepository.findByFootPrint_Code(footPrintCode);
+
+        FootPrintDetailResponseDto responseDto =
+            FootPrintDetailResponseDto.builder()
+                .code(footPrint.getCode())
+                .title(footPrint.getTitle())
+                .location(footPrint.getLocation())
+                .startDate(footPrint.getStartDate())
+                .endDate(footPrint.getEndDate())
+                .category(
+                    CategoryResponseDto.builder()
+                        .code(footPrint.getCategory().getCode())
+                        .name(footPrint.getCategory().getName())
+                        .color(footPrint.getCategory().getColor())
+                        .build()
+                )
+                .description(footPrint.getDescription())
+                .imgList(
+                    footPrintImgList.stream()
+                        .map(item -> CommonImgResponse.builder()
+                            .code(item.getCode())
+                            .folderName(item.getFolderName())
+                            .imgUrl(item.getImgUrl())
+                            .build())
+                        .toList()
+                )
+                .build();
+
+        return responseDto;
+    }
+}
