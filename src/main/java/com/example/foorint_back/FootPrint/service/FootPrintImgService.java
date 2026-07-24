@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -68,6 +69,10 @@ public class FootPrintImgService {
     public List<CommonImgResponse> findByFootPrintCode(Long footPrintCode) {
         List<FootPrintImg> imgList = footPrintImgRepository.findByFootPrint_Code(footPrintCode);
 
+        if (imgList.isEmpty()) {
+            return Collections.emptyList();
+        }
+
         return imgList.stream()
                 .map(item -> CommonImgResponse.builder()
                     .code(item.getCode())
@@ -75,5 +80,22 @@ public class FootPrintImgService {
                     .imgUrl(item.getImgUrl())
                     .build())
                 .toList();
+    }
+
+    @Transactional // 발자국 code에 맞는 첫번째 이미지 조회 Service
+    public CommonImgResponse firstImgFindByFootPrintCode(Long footPrintCode) {
+        List<FootPrintImg> imgList = footPrintImgRepository.findByFootPrint_Code(footPrintCode);
+
+        if (imgList.isEmpty()) {
+            return null;
+        }
+
+        FootPrintImg firstImg = imgList.get(0);
+
+        return CommonImgResponse.builder()
+                .code(firstImg.getCode())
+                .folderName(firstImg.getFolderName())
+                .imgUrl(firstImg.getImgUrl())
+                .build();
     }
 }

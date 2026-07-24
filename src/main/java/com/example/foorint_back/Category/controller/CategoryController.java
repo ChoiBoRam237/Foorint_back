@@ -76,8 +76,11 @@ public class CategoryController {
         )
     })
     @GetMapping("")
-    public ResponseEntity<CommonApiResponse<List<CategoryResponseDto>>> findByUserCode(@Parameter(hidden = true) @AuthenticationPrincipal User user) {
-        List<CategoryResponseDto> responseDto = categoryService.findByUserCode(user.getCode());
+    public ResponseEntity<CommonApiResponse<List<CategoryResponseDto>>> findByUserCode(
+        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @RequestParam(defaultValue = "false") Boolean includeAllOption
+    ) {
+        List<CategoryResponseDto> responseDto = categoryService.findByUserCode(user.getCode(), includeAllOption);
 
         return ResponseEntity.ok(
             CommonApiResponse.<List<CategoryResponseDto>>builder()

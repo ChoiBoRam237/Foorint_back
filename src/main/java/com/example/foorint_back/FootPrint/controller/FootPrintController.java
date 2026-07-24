@@ -4,6 +4,8 @@ import com.example.foorint_back.Common.response.CommonApiResponse;
 import com.example.foorint_back.Common.response.CommonCreateResponse;
 import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
 import com.example.foorint_back.FootPrint.dto.response.FootPrintDetailResponseDto;
+import com.example.foorint_back.FootPrint.dto.response.FootPrintResponseDto;
+import com.example.foorint_back.FootPrint.dto.response.YearResponseDto;
 import com.example.foorint_back.FootPrint.entity.FootPrint;
 import com.example.foorint_back.FootPrint.service.FootPrintService;
 import com.example.foorint_back.User.entity.User;
@@ -20,6 +22,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @SecurityRequirement(name = "BearerAuth")
 @RestController
@@ -62,6 +66,36 @@ public class FootPrintController {
         );
     }
 
+    @Operation(summary = "발자국 목록 조회 API", description = "발자국 목록을 조회합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "발자국 목록 조회 성공",
+            content = @Content(
+                schema = @Schema(
+                    implementation = FootPrintResponseDto.class
+                )
+            )
+        )
+    })
+    @GetMapping("")
+    public ResponseEntity<CommonApiResponse<List<FootPrintResponseDto>>> findByUserCode(
+        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @RequestParam(defaultValue = "-1") Integer year,
+        @RequestParam(defaultValue = "-1") Long categoryCode,
+        @RequestParam(defaultValue = "") String keyword
+    ) {
+        List<FootPrintResponseDto> responseDto = footPrintService.findByUserCode(user.getCode(), year, categoryCode, keyword);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.<List<FootPrintResponseDto>>builder()
+                .success(true)
+                .message("발자국 목록 조회 성공")
+                .data(responseDto)
+                .build()
+        );
+    }
+
     @Operation(summary = "특정 발자국 조회 API", description = "특정 발자국을 조회합니다.")
     @ApiResponses({
         @ApiResponse(
@@ -82,6 +116,31 @@ public class FootPrintController {
             CommonApiResponse.<FootPrintDetailResponseDto>builder()
                 .success(true)
                 .message("특정 발자국 조회 성공")
+                .data(responseDto)
+                .build()
+        );
+    }
+
+    @Operation(summary = "년도 목록 조회 API", description = "내가 발자국을 업로드한 년도 리스트를 조회합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "년도 목록 조회 성공",
+            content = @Content(
+                schema = @Schema(
+                    implementation = YearResponseDto.class
+                )
+            )
+        )
+    })
+    @GetMapping("/year")
+    public ResponseEntity<CommonApiResponse<List<YearResponseDto>>> findYearListByUserCode(@Parameter(hidden = true) @AuthenticationPrincipal User user) {
+        List<YearResponseDto> responseDto = footPrintService.findYearListByUserCode(user.getCode());
+
+        return ResponseEntity.ok(
+            CommonApiResponse.<List<YearResponseDto>>builder()
+                .success(true)
+                .message("년도 목록 조회")
                 .data(responseDto)
                 .build()
         );

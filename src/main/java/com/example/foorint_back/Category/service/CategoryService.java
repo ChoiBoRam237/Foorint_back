@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,16 +37,30 @@ public class CategoryService {
     }
 
     @Transactional // 유저 code에 맞는 카테고리 조회 Service
-    public List<CategoryResponseDto> findByUserCode(Long userCode) {
+    public List<CategoryResponseDto> findByUserCode(Long userCode, Boolean includeAllOption) {
         List<Category> categories = categoryRepository.findByUser_CodeOrUserIsNull(userCode);
 
-        List<CategoryResponseDto> responseDto = categories.stream()
-            .map(item -> CategoryResponseDto.builder()
-                .code(item.getCode())
-                .name(item.getName())
-                .color(item.getColor())
-                .build())
-            .toList();
+        List<CategoryResponseDto> responseDto = new ArrayList<>();
+
+        if (includeAllOption) {
+            responseDto.add(
+                CategoryResponseDto.builder()
+                    .code(-1)
+                    .name("전체")
+                    .color(null)
+                    .build()
+            );
+        }
+
+        responseDto.addAll(
+            categories.stream()
+                .map(item -> CategoryResponseDto.builder()
+                    .code(Math.toIntExact(item.getCode()))
+                    .name(item.getName())
+                    .color(item.getColor())
+                    .build())
+                .toList()
+        );
 
         return responseDto;
     }

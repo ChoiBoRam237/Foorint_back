@@ -2,8 +2,47 @@ package com.example.foorint_back.FootPrint.repository;
 
 import com.example.foorint_back.FootPrint.entity.FootPrint;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface FootPrintRepository extends JpaRepository<FootPrint, Long> {
+    @Query("""
+        SELECT f
+        FROM FootPrint f
+        WHERE f.user.code = :userCode
+    
+        AND (
+            :year = -1
+            OR FUNCTION('YEAR', f.startDate) = :year
+        )
+    
+        AND (
+            :categoryCode = -1
+            OR f.category.code = :categoryCode
+        )
+    
+        AND (
+           :keyword = ''
+           OR f.title LIKE CONCAT('%', :keyword, '%')
+        )
+    """)
+    List<FootPrint> findByFilter(
+        @Param("userCode") Long userCode,
+        @Param("year") Integer year,
+        @Param("categoryCode") Long categoryCode,
+        @Param("keyword") String keyword
+    );
+
+    @Query("""
+        SELECT DISTINCT FUNCTION('YEAR', f.startDate)
+        FROM FootPrint f
+        WHERE f.user.code = :userCode
+        ORDER BY FUNCTION('YEAR', f.startDate) DESC
+    """)
+    List<Long> findYearListByUserCode(Long userCode);
 }

@@ -9,7 +9,7 @@ import lombok.Getter;
 public class CategoryResponseDto {
 
     @Schema(name = "code", example = "1")
-    private Long code;
+    private Integer code;
 
     @Schema(name = "name", example = "여행")
     private String name;

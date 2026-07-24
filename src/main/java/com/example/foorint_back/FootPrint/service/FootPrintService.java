@@ -7,6 +7,8 @@ import com.example.foorint_back.Common.response.CommonImgResponse;
 import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
 import com.example.foorint_back.FootPrint.dto.response.FootPrintDetailResponseDto;
 import com.example.foorint_back.Category.entity.Category;
+import com.example.foorint_back.FootPrint.dto.response.FootPrintResponseDto;
+import com.example.foorint_back.FootPrint.dto.response.YearResponseDto;
 import com.example.foorint_back.FootPrint.entity.FootPrint;
 import com.example.foorint_back.FootPrint.entity.FootPrintImg;
 import com.example.foorint_back.Category.repository.CategoryRepository;
@@ -18,6 +20,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -75,7 +78,7 @@ public class FootPrintService {
     public FootPrintDetailResponseDto findByFootPrintCode(Long footPrintCode) {
         FootPrint footPrint = footPrintRepository.findById(footPrintCode)
             .orElseThrow(() -> new CustomException(ErrorCode.FOOTPRINT_NOT_FOUND));
-        List<FootPrintImg> footPrintImgList = footPrintImgRepository.findByFootPrint_Code(footPrintCode);
+        List<CommonImgResponse> footPrintImgList = footPrintImgService.findByFootPrintCode(footPrintCode);
 
         FootPrintDetailResponseDto responseDto =
             FootPrintDetailResponseDto.builder()
@@ -86,22 +89,64 @@ public class FootPrintService {
                 .endDate(footPrint.getEndDate())
                 .category(
                     CategoryResponseDto.builder()
-                        .code(footPrint.getCategory().getCode())
+                        .code(Math.toIntExact(footPrint.getCategory().getCode()))
                         .name(footPrint.getCategory().getName())
                         .color(footPrint.getCategory().getColor())
                         .build()
                 )
                 .description(footPrint.getDescription())
-                .imgList(
-                    footPrintImgList.stream()
-                        .map(item -> CommonImgResponse.builder()
-                            .code(item.getCode())
-                            .folderName(item.getFolderName())
-                            .imgUrl(item.getImgUrl())
-                            .build())
-                        .toList()
-                )
+                .imgList(footPrintImgList)
                 .build();
+
+        return responseDto;
+    }
+
+    @Transactional // 내가 만든 발자국 목록 조회 Service
+    public List<FootPrintResponseDto> findByUserCode(Long userCode, Integer year, Long categoryCode, String keyword) {
+        List<FootPrint> footPrintList = footPrintRepository.findByFilter(userCode, year, categoryCode, keyword);
+        System.out.println(year + ", " + categoryCode);
+        System.out.println(footPrintList);
+
+        List<FootPrintResponseDto> responseDto = footPrintList.stream()
+            .map(item -> FootPrintResponseDto.builder()
+                .code(item.getCode())
+                .title(item.getTitle())
+                .category(
+                    CategoryResponseDto.builder()
+                        .code(Math.toIntExact(item.getCategory().getCode()))
+                        .name(item.getCategory().getName())
+                        .color(item.getCategory().getColor())
+                        .build()
+                )
+                .description(item.getDescription())
+                .imgUrl(footPrintImgService.firstImgFindByFootPrintCode(item.getCode()))
+                .build())
+            .toList();
+
+        return responseDto;
+    }
+
+    @Transactional // 내가 발자국을 업로드한 년도 리스트 조회 Service
+    public List<YearResponseDto> findYearListByUserCode(Long userCode) {
+        List<Long> yearList = footPrintRepository.findYearListByUserCode(userCode);
+
+        List<YearResponseDto> responseDto = new ArrayList<>();
+
+        responseDto.add(
+            YearResponseDto.builder()
+                .code(-1)
+                .name("전체")
+                .build()
+        );
+
+        responseDto.addAll(
+            yearList.stream()
+                .map(year -> YearResponseDto.builder()
+                    .code(Math.toIntExact(year))
+                    .name(String.valueOf(year))
+                    .build())
+                .toList()
+        );
 
         return responseDto;
     }
