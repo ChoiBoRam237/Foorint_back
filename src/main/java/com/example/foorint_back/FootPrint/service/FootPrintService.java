@@ -75,14 +75,32 @@ public class FootPrintService {
     }
 
     @Transactional // 특정 발자국 상세 조회 Service
-    public FootPrintDetailResponseDto findByFootPrintCode(Long footPrintCode) {
+    public FootPrintDetailResponseDto findByFootPrintCode(Long userCode, Long footPrintCode) {
         FootPrint footPrint = footPrintRepository.findById(footPrintCode)
             .orElseThrow(() -> new CustomException(ErrorCode.FOOTPRINT_NOT_FOUND));
         List<CommonImgResponse> footPrintImgList = footPrintImgService.findByFootPrintCode(footPrintCode);
 
+        List<FootPrint> footPrintList = footPrintRepository.findByUser_CodeAndLocationOrderByStartDate(
+            userCode,
+            footPrint.getLocation()
+        );
+
+        Long prevCode = null;
+        Long nextCode = null;
+
+        for (int i = 0; i < footPrintList.size(); i++) {
+            if (footPrintList.get(i).getCode().equals(footPrintCode)) {
+                prevCode = i > 0 ? footPrintList.get(i - 1).getCode() : null;
+                nextCode = i < footPrintList.size() - 1 ? footPrintList.get(i + 1).getCode() : null;
+                break;
+            }
+        }
+
         FootPrintDetailResponseDto responseDto =
             FootPrintDetailResponseDto.builder()
                 .code(footPrint.getCode())
+                .prevCode(prevCode)
+                .nextCode(nextCode)
                 .title(footPrint.getTitle())
                 .location(footPrint.getLocation())
                 .startDate(footPrint.getStartDate())
@@ -102,10 +120,8 @@ public class FootPrintService {
     }
 
     @Transactional // 내가 만든 발자국 목록 조회 Service
-    public List<FootPrintResponseDto> findByUserCode(Long userCode, Integer year, Long categoryCode, String keyword) {
+    public List<FootPrintResponseDto> findByUserCode(Long userCode, Integer year, Integer categoryCode, String keyword) {
         List<FootPrint> footPrintList = footPrintRepository.findByFilter(userCode, year, categoryCode, keyword);
-        System.out.println(year + ", " + categoryCode);
-        System.out.println(footPrintList);
 
         List<FootPrintResponseDto> responseDto = footPrintList.stream()
             .map(item -> FootPrintResponseDto.builder()

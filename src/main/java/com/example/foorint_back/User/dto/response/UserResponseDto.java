@@ -20,7 +20,7 @@ public class UserResponseDto {
     @Schema(name = "userCode", example = "1")
     private Long userCode;
 
-    @Schema(name = "name", example = "카카오")
+    @Schema(name = "name", example = "홍길동")
     private String name;
 
     @Schema(name = "email", example = "abc@example.com")

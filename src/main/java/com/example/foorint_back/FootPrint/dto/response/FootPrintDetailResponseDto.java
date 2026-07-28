@@ -2,6 +2,7 @@ package com.example.foorint_back.FootPrint.dto.response;
 
 import com.example.foorint_back.Category.dto.response.CategoryResponseDto;
 import com.example.foorint_back.Common.response.CommonImgResponse;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,10 +12,17 @@ import java.util.List;
 
 @Getter
 @Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class FootPrintDetailResponseDto {
 
-    @Schema(name = "code", example = "1")
+    @Schema(name = "code", example = "2")
     private Long code;
+
+    @Schema(name = "prevCode", example = "1")
+    private Long prevCode;
+
+    @Schema(name = "nextCode", example = "3")
+    private Long nextCode;
 
     @Schema(name = "title", example = "제목입니다.")
     private String title;

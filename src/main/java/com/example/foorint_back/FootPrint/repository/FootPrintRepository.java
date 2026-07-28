@@ -11,6 +11,9 @@ import java.util.List;
 
 @Repository
 public interface FootPrintRepository extends JpaRepository<FootPrint, Long> {
+    List<FootPrint> findByUser_Code(Long userCode);
+    List<FootPrint> findByUser_CodeAndLocationOrderByStartDate(Long userCode, String location);
+
     @Query("""
         SELECT f
         FROM FootPrint f
@@ -27,14 +30,14 @@ public interface FootPrintRepository extends JpaRepository<FootPrint, Long> {
         )
     
         AND (
-           :keyword = ''
-           OR f.title LIKE CONCAT('%', :keyword, '%')
+            :keyword = ''
+            OR f.title LIKE CONCAT('%', :keyword, '%')
         )
     """)
     List<FootPrint> findByFilter(
         @Param("userCode") Long userCode,
         @Param("year") Integer year,
-        @Param("categoryCode") Long categoryCode,
+        @Param("categoryCode") Integer categoryCode,
         @Param("keyword") String keyword
     );
 

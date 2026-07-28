@@ -81,7 +81,7 @@ public class FootPrintController {
     public ResponseEntity<CommonApiResponse<List<FootPrintResponseDto>>> findByUserCode(
         @Parameter(hidden = true) @AuthenticationPrincipal User user,
         @RequestParam(defaultValue = "-1") Integer year,
-        @RequestParam(defaultValue = "-1") Long categoryCode,
+        @RequestParam(defaultValue = "-1") Integer categoryCode,
         @RequestParam(defaultValue = "") String keyword
     ) {
         List<FootPrintResponseDto> responseDto = footPrintService.findByUserCode(user.getCode(), year, categoryCode, keyword);
@@ -108,8 +108,11 @@ public class FootPrintController {
         )
     })
     @GetMapping("/{footPrintCode}")
-    public ResponseEntity<CommonApiResponse<FootPrintDetailResponseDto>> findByFootPrintCode(@PathVariable Long footPrintCode) {
-        FootPrintDetailResponseDto responseDto = footPrintService.findByFootPrintCode(footPrintCode);
+    public ResponseEntity<CommonApiResponse<FootPrintDetailResponseDto>> findByFootPrintCode(
+        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @PathVariable Long footPrintCode
+    ) {
+        FootPrintDetailResponseDto responseDto = footPrintService.findByFootPrintCode(user.getCode(), footPrintCode);
 
         return ResponseEntity.ok(
             CommonApiResponse.<FootPrintDetailResponseDto>builder()
