@@ -34,9 +34,6 @@ public class FootPrintService {
 
     @Transactional // 발자국 생성 Service
     public FootPrint generateFoorint(Long userCode, FootPrintRequestDto dto) {
-        System.out.println("title : " + dto.getTitle());
-        System.out.println("startDate : " + dto.getStartDate());
-        System.out.println("endDate : " + dto.getEndDate());
         User user = userRepository.findById(userCode)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 

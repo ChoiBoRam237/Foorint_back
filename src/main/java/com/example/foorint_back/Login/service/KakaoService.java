@@ -26,10 +26,9 @@ public class KakaoService {
             .retrieve()
             .onStatus(HttpStatusCode::is4xxClientError, response ->
                 response.bodyToMono(String.class)
-                    .flatMap(body -> {
-                        System.out.println(body);
-                        return Mono.error(new RuntimeException(body));
-                    }))
+                    .flatMap(body ->
+                        Mono.error(new RuntimeException(body))
+                    ))
             .bodyToMono(KakaoUserInfoResponseDto.class)
             .block();
 
