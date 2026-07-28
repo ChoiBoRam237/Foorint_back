@@ -45,4 +45,32 @@ public interface FootPrintRepository extends JpaRepository<FootPrint, Long> {
         ORDER BY FUNCTION('YEAR', f.startDate) DESC
     """)
     List<Long> findYearListByUserCode(Long userCode);
+
+    @Query("""
+        SELECT f
+        FROM FootPrint f
+        WHERE f.user.code = :userCode
+            AND YEAR(f.startDate) = :year
+            AND MONTH(f.startDate) = :month
+    """)
+    List<FootPrint> findByYearAndMonth(
+        @Param("userCode") Long userCode,
+        @Param("year") Integer year,
+        @Param("month") Integer month
+    );
+
+    @Query("""
+        SELECT f
+        FROM FootPrint f
+        WHERE f.user.code = :userCode
+            AND YEAR(f.startDate) = :year
+            AND MONTH(f.startDate) = :month
+            AND DAY(f.startDate) = :day
+    """)
+    List<FootPrint> findByYearAndMonthAndDate(
+        @Param("userCode") Long userCode,
+        @Param("year") Integer year,
+        @Param("month") Integer month,
+        @Param("day") Integer day
+    );
 }

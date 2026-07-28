@@ -3,9 +3,7 @@ package com.example.foorint_back.FootPrint.controller;
 import com.example.foorint_back.Common.response.CommonApiResponse;
 import com.example.foorint_back.Common.response.CommonCreateResponse;
 import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
-import com.example.foorint_back.FootPrint.dto.response.FootPrintDetailResponseDto;
-import com.example.foorint_back.FootPrint.dto.response.FootPrintResponseDto;
-import com.example.foorint_back.FootPrint.dto.response.YearResponseDto;
+import com.example.foorint_back.FootPrint.dto.response.*;
 import com.example.foorint_back.FootPrint.entity.FootPrint;
 import com.example.foorint_back.FootPrint.service.FootPrintService;
 import com.example.foorint_back.User.entity.User;
@@ -23,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @SecurityRequirement(name = "BearerAuth")
@@ -141,6 +140,62 @@ public class FootPrintController {
             CommonApiResponse.<List<YearResponseDto>>builder()
                 .success(true)
                 .message("년도 목록 조회")
+                .data(responseDto)
+                .build()
+        );
+    }
+
+    @Operation(summary = "월별 발자국 목록 조회 API", description = "월별 발자국 목록을 조회합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "월별 발자국 목록 조회 성공",
+            content = @Content(
+                schema = @Schema(
+                    implementation = FootPrintMonthResponseDto.class
+                )
+            )
+        )
+    })
+    @GetMapping("/month")
+    public ResponseEntity<CommonApiResponse<List<FootPrintMonthResponseDto>>> findByMonth(
+        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @RequestParam OffsetDateTime startDate
+    ) {
+        List<FootPrintMonthResponseDto> responseDto = footPrintService.findByMonth(user.getCode(), startDate);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.<List<FootPrintMonthResponseDto>>builder()
+                .success(true)
+                .message("월별 발자국 목록 조회 성공")
+                .data(responseDto)
+                .build()
+        );
+    }
+
+    @Operation(summary = "일별 발자국 목록 조회 API", description = "일별 발자국 목록을 조회합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "일별 발자국 목록 조회 성공",
+            content = @Content(
+                schema = @Schema(
+                    implementation = FootPrintDayResponseDto.class
+                )
+            )
+        )
+    })
+    @GetMapping("/day")
+    public ResponseEntity<CommonApiResponse<List<FootPrintDayResponseDto>>> findByDay(
+        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @RequestParam OffsetDateTime startDate
+    ) {
+        List<FootPrintDayResponseDto> responseDto = footPrintService.findByDay(user.getCode(), startDate);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.<List<FootPrintDayResponseDto>>builder()
+                .success(true)
+                .message("일별 발자국 목록 조회 성공")
                 .data(responseDto)
                 .build()
         );

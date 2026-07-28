@@ -5,10 +5,8 @@ import com.example.foorint_back.Common.exception.CustomException;
 import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.Common.response.CommonImgResponse;
 import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
-import com.example.foorint_back.FootPrint.dto.response.FootPrintDetailResponseDto;
+import com.example.foorint_back.FootPrint.dto.response.*;
 import com.example.foorint_back.Category.entity.Category;
-import com.example.foorint_back.FootPrint.dto.response.FootPrintResponseDto;
-import com.example.foorint_back.FootPrint.dto.response.YearResponseDto;
 import com.example.foorint_back.FootPrint.entity.FootPrint;
 import com.example.foorint_back.FootPrint.entity.FootPrintImg;
 import com.example.foorint_back.Category.repository.CategoryRepository;
@@ -20,8 +18,10 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -131,14 +131,12 @@ public class FootPrintService {
         List<Long> yearList = footPrintRepository.findYearListByUserCode(userCode);
 
         List<YearResponseDto> responseDto = new ArrayList<>();
-
         responseDto.add(
             YearResponseDto.builder()
                 .code(-1)
                 .name("전체")
                 .build()
         );
-
         responseDto.addAll(
             yearList.stream()
                 .map(year -> YearResponseDto.builder()
@@ -147,6 +145,50 @@ public class FootPrintService {
                     .build())
                 .toList()
         );
+
+        return responseDto;
+    }
+
+    @Transactional // 월별 발자국 목록 조회 Service
+    public List<FootPrintMonthResponseDto> findByMonth(Long userCode, OffsetDateTime startDate) {
+        List<FootPrint> footPrintList = footPrintRepository.findByYearAndMonth(userCode, startDate.getYear(), startDate.getMonthValue());
+
+        List<FootPrintMonthResponseDto> responseDto = footPrintList.stream()
+            .collect(Collectors.groupingBy(item -> item.getStartDate().toLocalDate()))
+            .values()
+            .stream()
+            .map(list -> {
+                FootPrint first = list.get(0);
+
+                return FootPrintMonthResponseDto.builder()
+                    .startDate(first.getStartDate())
+                    .color(first.getCategory().getColor())
+                    .count(list.size())
+                    .build();
+            })
+            .toList();
+
+        return responseDto;
+    }
+
+    @Transactional // 일별 발자국 목록 조회 Service
+    public List<FootPrintDayResponseDto> findByDay(Long userCode, OffsetDateTime startDate) {
+        List<FootPrint> footPrintList = footPrintRepository.findByYearAndMonthAndDate(
+            userCode,
+            startDate.getYear(),
+            startDate.getMonthValue(),
+            startDate.getDayOfMonth()
+        );
+
+        List<FootPrintDayResponseDto> responseDto = footPrintList.stream()
+            .map(item -> FootPrintDayResponseDto.builder()
+                .code(item.getCode())
+                .title(item.getTitle())
+                .startDate(item.getStartDate())
+                .endDate(item.getEndDate())
+                .category(item.getCategory())
+                .build())
+            .toList();
 
         return responseDto;
     }
