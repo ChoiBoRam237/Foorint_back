@@ -109,4 +109,23 @@ public class UserController {
                 .build()
         );
     }
+
+    @Operation(summary = "계정 탈퇴 API", description = "계정 탈퇴를 할 경우 유저와 관련된 모든 정보는 삭제됩니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "계정 탈퇴 성공"
+        )
+    })
+    @DeleteMapping("/{userCode}")
+    public ResponseEntity<CommonApiResponse<?>> deleteByUserCode(@PathVariable Long userCode) {
+        userService.deleteByUserCode(userCode);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.builder()
+                .success(true)
+                .message("계정 탈퇴 성공")
+                .build()
+        );
+    }
 }

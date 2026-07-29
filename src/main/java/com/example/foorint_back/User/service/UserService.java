@@ -9,12 +9,14 @@ import com.example.foorint_back.FootPrint.entity.FootPrint;
 import com.example.foorint_back.FootPrint.entity.FootPrintImg;
 import com.example.foorint_back.FootPrint.repository.FootPrintImgRepository;
 import com.example.foorint_back.FootPrint.repository.FootPrintRepository;
+import com.example.foorint_back.FootPrint.service.FootPrintService;
 import com.example.foorint_back.Login.dto.response.KakaoUserInfoResponseDto;
 import com.example.foorint_back.User.dto.request.UserRequestDto;
 import com.example.foorint_back.User.dto.response.UserDetailResponseDto;
 import com.example.foorint_back.User.dto.response.UserImgResponseDto;
 import com.example.foorint_back.User.dto.response.UserLocationResponseDto;
 import com.example.foorint_back.User.entity.User;
+import com.example.foorint_back.User.enums.UserType;
 import com.example.foorint_back.User.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final FootPrintRepository footPrintRepository;
     private final FootPrintImgRepository footPrintImgRepository;
+    private final FootPrintService footPrintService;
 
     @Transactional // 회원가입 Service
     public User loginOrRegister(UserRequestDto userInfo) {
@@ -42,6 +45,7 @@ public class UserService {
                     .name(userInfo.getName())
                     .profileImgUrl(userInfo.getProfileImgUrl())
                     .loginType(userInfo.getLoginType())
+                    .userType(UserType.USER)
                     .build();
 
                 return userRepository.save(user);
@@ -138,5 +142,11 @@ public class UserService {
             .toList();
 
         return responseDto;
+    }
+
+    @Transactional // 계정 탈퇴 Service
+    public void deleteByUserCode(Long userCode) {
+        footPrintService.deleteByUserCode(userCode); // 내가 만든 모든 발자국 삭제
+        userRepository.deleteById(userCode);// 유저 정보 삭제
     }
 }
