@@ -5,7 +5,7 @@ import com.example.foorint_back.Category.dto.response.CategoryResponseDto;
 import com.example.foorint_back.Category.entity.Category;
 import com.example.foorint_back.Category.service.CategoryService;
 import com.example.foorint_back.Common.response.CommonApiResponse;
-import com.example.foorint_back.Common.response.CommonCreateResponse;
+import com.example.foorint_back.Common.response.CommonResponse;
 import com.example.foorint_back.User.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,25 +37,25 @@ public class CategoryController {
             description = "카테고리 생성 성공",
             content = @Content(
                 schema = @Schema(
-                    implementation = CommonCreateResponse.class
+                    implementation = CommonResponse.class
                 )
             )
         )
     })
     @PostMapping("")
-    public ResponseEntity<CommonApiResponse<CommonCreateResponse>> postGenerateCategory(
+    public ResponseEntity<CommonApiResponse<CommonResponse>> postGenerateCategory(
         @Parameter(hidden = true) @AuthenticationPrincipal User user,
         @RequestBody CategoryRequestDto dto
     ) {
         Category category = categoryService.generateCategory(user.getCode(), dto);
 
-        CommonCreateResponse responseDto = CommonCreateResponse.builder()
+        CommonResponse responseDto = CommonResponse.builder()
             .code(category.getCode())
             .userCode(category.getUser().getCode())
             .build();
 
         return ResponseEntity.ok(
-            CommonApiResponse.<CommonCreateResponse>builder()
+            CommonApiResponse.<CommonResponse>builder()
                 .success(true)
                 .message("카테고리 생성 성공")
                 .data(responseDto)

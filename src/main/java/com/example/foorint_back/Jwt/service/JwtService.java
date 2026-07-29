@@ -53,7 +53,7 @@ public class JwtService {
         User user = userRepository.findById(userCode)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
         RefreshToken refresh = refreshTokenRepository.findById(userCode)
-            .orElseThrow(() -> new CustomException(ErrorCode.REFRESHTOKEN_ERROR));
+            .orElseThrow(() -> new CustomException(ErrorCode.REFRESH_TOKEN_ERROR));
 
         if (refresh.getRefreshToken() == null || !refresh.getRefreshToken().equals(refreshToken)) {
             throw new CustomException(ErrorCode.TOKEN_ERROR);

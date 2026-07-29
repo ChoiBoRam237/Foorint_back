@@ -3,6 +3,7 @@ package com.example.foorint_back.FootPrint.service;
 import com.example.foorint_back.Category.dto.response.CategoryResponseDto;
 import com.example.foorint_back.Common.exception.CustomException;
 import com.example.foorint_back.Common.exception.ErrorCode;
+import com.example.foorint_back.Common.response.CommonResponse;
 import com.example.foorint_back.Common.response.CommonImgResponse;
 import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
 import com.example.foorint_back.FootPrint.dto.response.*;
@@ -204,5 +205,41 @@ public class FootPrintService {
             .toList();
 
         return responseDto;
+    }
+
+    @Transactional // 발자국 수정 Service
+    public CommonResponse updateByFootPrintCode(Long footPrintCode, FootPrintRequestDto dto, List<Long> removeImgCodeList) {
+        FootPrint footPrint = footPrintRepository.findById(footPrintCode)
+            .orElseThrow(() -> new CustomException(ErrorCode.FOOTPRINT_NOT_FOUND));
+        Category category = categoryRepository.findById(dto.getCategoryCode())
+            .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
+
+        if (
+            (dto.getImgList() != null && !dto.getImgList().isEmpty()) ||
+            (removeImgCodeList != null && !removeImgCodeList.isEmpty())
+        ) {
+            footPrintImgService.updateByFootPrintCode(footPrintCode, dto.getImgList(), removeImgCodeList);
+        }
+
+        footPrint.update(dto, category);
+
+        return CommonResponse.builder()
+                .code(footPrint.getCode())
+                .userCode(footPrint.getUser().getCode())
+                .build();
+    }
+
+    @Transactional // 발자국 code에 맞는 발자국 삭제 Service
+    public void deleteByFootPrintCode(Long footPrintCode) {
+        footPrintImgService.deleteByFootPrintCode(footPrintCode); // 이미지 삭제
+        footPrintRepository.deleteById(footPrintCode); // 발자국 삭제
+    }
+
+    @Transactional // 유저 code에 맞는 발자국 모두 삭제 Service
+    public void deleteByUserCode(Long userCode) {
+        List<FootPrint> footPrintList = footPrintRepository.findByUser_Code(userCode);
+        footPrintList.forEach(
+            footPrint -> deleteByFootPrintCode(footPrint.getCode())
+        );
     }
 }

@@ -1,8 +1,13 @@
 package com.example.foorint_back.FootPrint.service;
 
+import com.example.foorint_back.Common.exception.CustomException;
+import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.Common.response.CommonImgResponse;
+import com.example.foorint_back.FootPrint.entity.FootPrint;
 import com.example.foorint_back.FootPrint.entity.FootPrintImg;
 import com.example.foorint_back.FootPrint.repository.FootPrintImgRepository;
+import com.example.foorint_back.FootPrint.repository.FootPrintRepository;
+import com.example.foorint_back.Util.FileUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +25,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class FootPrintImgService {
+    private final FootPrintRepository footPrintRepository;
     private final FootPrintImgRepository footPrintImgRepository;
     private final String UPLOAD_DIR = "D:\\Y2026\\Projects\\foorint_back\\uploads";
 
@@ -97,5 +103,47 @@ public class FootPrintImgService {
                 .folderName(firstImg.getFolderName())
                 .imgUrl(firstImg.getImgUrl())
                 .build();
+    }
+
+    @Transactional // 발자국 code에 맞는 이미지 수정 Service
+    public void updateByFootPrintCode(Long footPrintCode, List<MultipartFile> imgList, List<Long> removeImgCodeList) {
+        FootPrint footPrint = footPrintRepository.findById(footPrintCode)
+            .orElseThrow(() -> new CustomException(ErrorCode.FOOTPRINT_NOT_FOUND));
+
+        // 지울 이미지가 있을 경우
+        if (removeImgCodeList != null && !removeImgCodeList.isEmpty()) {
+            for (Long imgCode : removeImgCodeList) {
+                FootPrintImg img = footPrintImgRepository.findById(imgCode)
+                        .orElseThrow(() -> new CustomException(ErrorCode.IMAGE_NOT_FOUND));
+                FileUtil.deleteImg(img.getFolderName(), img.getImgUrl()); // 파일 삭제
+                footPrintImgRepository.deleteById(imgCode);  // DB 삭제
+            }
+        }
+
+        if (imgList != null && !imgList.isEmpty()) {
+            // 새 이미지 저장
+            List<String> newImgList = savedFoorintImg(imgList);
+
+            // DB 저장
+            for(String imgUrl : newImgList) {
+                FootPrintImg footPrintImg = FootPrintImg.builder()
+                    .user(footPrint.getUser())
+                    .footPrint(footPrint)
+                    .folderName("/uploads/")
+                    .imgUrl(imgUrl)
+                    .build();
+                footPrintImgRepository.save(footPrintImg);
+            }
+        }
+    }
+
+    @Transactional // 발자국 code에 맞는 이미지 모두 삭제 Service
+    public void deleteByFootPrintCode(Long footPrintCode) {
+        List<FootPrintImg> footPrintImgList = footPrintImgRepository.findByFootPrint_Code(footPrintCode);
+
+        for (FootPrintImg img : footPrintImgList) {
+            FileUtil.deleteImg(img.getFolderName(), img.getImgUrl());
+            footPrintImgRepository.deleteById(img.getCode());
+        }
     }
 }

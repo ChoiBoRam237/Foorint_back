@@ -8,8 +8,9 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "유저를 찾을 수 없습니다."),
     CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "카테고리를 찾을 수 없습니다."),
     FOOTPRINT_NOT_FOUND(HttpStatus.NOT_FOUND, "발자국을 찾을 수 없습니다."),
+    IMAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "이미지를 찾을 수 없습니다."),
 
-    REFRESHTOKEN_ERROR(HttpStatus.BAD_REQUEST, "유효하지 않는 리프레시 토큰입니다."),
+    REFRESH_TOKEN_ERROR(HttpStatus.BAD_REQUEST, "유효하지 않는 리프레시 토큰입니다."),
 
     TOKEN_ERROR(HttpStatus.UNAUTHORIZED, "유효하지 않는 토큰입니다.");
 

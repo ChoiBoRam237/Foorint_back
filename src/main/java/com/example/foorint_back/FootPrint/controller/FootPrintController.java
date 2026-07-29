@@ -1,7 +1,7 @@
 package com.example.foorint_back.FootPrint.controller;
 
 import com.example.foorint_back.Common.response.CommonApiResponse;
-import com.example.foorint_back.Common.response.CommonCreateResponse;
+import com.example.foorint_back.Common.response.CommonResponse;
 import com.example.foorint_back.FootPrint.dto.request.FootPrintRequestDto;
 import com.example.foorint_back.FootPrint.dto.response.*;
 import com.example.foorint_back.FootPrint.entity.FootPrint;
@@ -39,25 +39,25 @@ public class FootPrintController {
             description = "발자국 생성 성공",
             content = @Content(
                 schema = @Schema(
-                    implementation = CommonCreateResponse.class
+                    implementation = CommonResponse.class
                 )
             )
         )
     })
     @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<CommonApiResponse<CommonCreateResponse>> postGenerateFoorint(
+    public ResponseEntity<CommonApiResponse<CommonResponse>> postGenerateFoorint(
         @Parameter(hidden = true) @AuthenticationPrincipal User user,
         @ModelAttribute FootPrintRequestDto dto
     ) {
         FootPrint footPrint = footPrintService.generateFoorint(user.getCode(), dto);
 
-        CommonCreateResponse responseDto = CommonCreateResponse.builder()
+        CommonResponse responseDto = CommonResponse.builder()
             .code(footPrint.getCode())
             .userCode(footPrint.getUser().getCode())
             .build();
 
         return ResponseEntity.ok(
-            CommonApiResponse.<CommonCreateResponse>builder()
+            CommonApiResponse.<CommonResponse>builder()
                 .success(true)
                 .message("발자국 생성 성공")
                 .data(responseDto)
@@ -200,6 +200,54 @@ public class FootPrintController {
                 .success(true)
                 .message("일별 발자국 목록 조회 성공")
                 .data(responseDto)
+                .build()
+        );
+    }
+
+    @Operation(summary = "발자국 수정 API", description = "특정 발자국을 수정합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "발자국 수정 성공",
+            content = @Content(
+                schema = @Schema(
+                    implementation = CommonResponse.class
+                )
+            )
+        )
+    })
+    @PatchMapping(value = "/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CommonApiResponse<CommonResponse>> updateByFootPrintCode(
+        @RequestParam Long footPrintCode,
+        @ModelAttribute FootPrintRequestDto dto,
+        @RequestParam(required = false) List<Long> removeImgCodeList
+    ) {
+        CommonResponse responseDto = footPrintService.updateByFootPrintCode(footPrintCode, dto, removeImgCodeList);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.<CommonResponse>builder()
+                .success(true)
+                .message("발자국 수정 성공")
+                .data(responseDto)
+                .build()
+        );
+    }
+
+    @Operation(summary = "발자국 삭제 API", description = "특정 발자국을 삭제합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "발자국 삭제 성공"
+        )
+    })
+    @DeleteMapping("/{footPrintCode}")
+    public ResponseEntity<CommonApiResponse<?>> deleteByFootPrintCode(@PathVariable Long footPrintCode) {
+        footPrintService.deleteByFootPrintCode(footPrintCode);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.builder()
+                .success(true)
+                .message("발자국 삭제 성공")
                 .build()
         );
     }
