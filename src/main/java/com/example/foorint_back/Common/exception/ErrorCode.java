@@ -9,6 +9,8 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "카테고리를 찾을 수 없습니다."),
     FOOTPRINT_NOT_FOUND(HttpStatus.NOT_FOUND, "발자국을 찾을 수 없습니다."),
     IMAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "이미지를 찾을 수 없습니다."),
+    CUSTOMER_ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "채팅방을 찾을 수 없습니다."),
+    MESSAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "메시지를 찾을 수 없습니다."),
 
     REFRESH_TOKEN_ERROR(HttpStatus.BAD_REQUEST, "유효하지 않는 리프레시 토큰입니다."),
 

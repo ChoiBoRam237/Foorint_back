@@ -1,7 +1,7 @@
 package com.example.foorint_back.User.dto.request;
 
 import com.example.foorint_back.User.enums.LoginType;
-import com.example.foorint_back.User.enums.UserType;
+import com.example.foorint_back.User.enums.UserRole;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -36,5 +36,5 @@ public class UserRequestDto {
 
     @NotNull(message = "유저 타입은 필수입니다.")
     @Schema(description = "USER인지, ADMIN인지 구분값", example = "USER")
-    private UserType userType;
+    private UserRole userRole;
 }

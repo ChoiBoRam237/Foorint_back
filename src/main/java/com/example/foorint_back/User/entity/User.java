@@ -2,7 +2,7 @@ package com.example.foorint_back.User.entity;
 
 import com.example.foorint_back.Common.entity.BaseTime;
 import com.example.foorint_back.User.enums.LoginType;
-import com.example.foorint_back.User.enums.UserType;
+import com.example.foorint_back.User.enums.UserRole;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -38,5 +38,5 @@ public class User extends BaseTime {
     private LoginType loginType; // google or kakao
 
     @Column(nullable = false)
-    private UserType userType; // user or admin
+    private UserRole userRole; // user or admin
 }

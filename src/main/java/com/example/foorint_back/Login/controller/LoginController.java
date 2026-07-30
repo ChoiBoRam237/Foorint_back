@@ -14,7 +14,7 @@ import com.example.foorint_back.User.dto.request.UserRequestDto;
 import com.example.foorint_back.User.dto.response.UserResponseDto;
 import com.example.foorint_back.User.entity.User;
 import com.example.foorint_back.User.enums.LoginType;
-import com.example.foorint_back.User.enums.UserType;
+import com.example.foorint_back.User.enums.UserRole;
 import com.example.foorint_back.User.repository.UserRepository;
 import com.example.foorint_back.User.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,7 +69,7 @@ public class LoginController {
                 .email(kakaoUserInfo.getKakaoAccount().getEmail())
                 .profileImgUrl(kakaoUserInfo.getKakaoAccount().getProfile().getProfileImageUrl())
                 .loginType(LoginType.KAKAO)
-                .userType(UserType.USER)
+                .userRole(UserRole.USER)
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -85,7 +85,7 @@ public class LoginController {
                 .email(user.getEmail())
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
-                .userType(user.getUserType())
+                .userRole(user.getUserRole())
                 // TODO : 고객센터 채팅방 코드 추가
                 .build();
 
@@ -126,7 +126,7 @@ public class LoginController {
                 .email(googleUserInfo.getEmail())
                 .profileImgUrl(googleUserInfo.getPicture())
                 .loginType(LoginType.GOOGLE)
-                .userType(UserType.USER)
+                .userRole(UserRole.USER)
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -142,7 +142,7 @@ public class LoginController {
                 .email(user.getEmail())
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
-                .userType(user.getUserType())
+                .userRole(user.getUserRole())
                 // TODO : 고객센터 채팅방 코드 추가
                 .build();
 
