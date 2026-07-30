@@ -3,7 +3,6 @@ package com.example.foorint_back.Login.controller;
 import com.example.foorint_back.Common.exception.CustomException;
 import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.Common.response.CommonApiResponse;
-import com.example.foorint_back.Jwt.JwtTokenProvider;
 import com.example.foorint_back.Jwt.service.JwtService;
 import com.example.foorint_back.Login.dto.request.GoogleRequestDto;
 import com.example.foorint_back.Login.dto.request.KakaoRequestDto;
@@ -15,6 +14,7 @@ import com.example.foorint_back.User.dto.request.UserRequestDto;
 import com.example.foorint_back.User.dto.response.UserResponseDto;
 import com.example.foorint_back.User.entity.User;
 import com.example.foorint_back.User.enums.LoginType;
+import com.example.foorint_back.User.enums.UserType;
 import com.example.foorint_back.User.repository.UserRepository;
 import com.example.foorint_back.User.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,7 +38,6 @@ public class LoginController {
     private final GoogleService googleService;
     private final UserService userService;
     private final JwtService jwtService;
-    private final JwtTokenProvider jwtTokenProvider;
 
     private final UserRepository userRepository;
 
@@ -70,6 +69,7 @@ public class LoginController {
                 .email(kakaoUserInfo.getKakaoAccount().getEmail())
                 .profileImgUrl(kakaoUserInfo.getKakaoAccount().getProfile().getProfileImageUrl())
                 .loginType(LoginType.KAKAO)
+                .userType(UserType.USER)
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -80,11 +80,13 @@ public class LoginController {
             UserResponseDto.builder()
                 .accessToken(token.get("accessToken").toString())
                 .refreshToken(token.get("refreshToken").toString())
-                .userCode(user.getCode())
+                .code(user.getCode())
                 .name(user.getName())
                 .email(user.getEmail())
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
+                .userType(user.getUserType())
+                // TODO : 고객센터 채팅방 코드 추가
                 .build();
 
         return ResponseEntity.ok(
@@ -124,6 +126,7 @@ public class LoginController {
                 .email(googleUserInfo.getEmail())
                 .profileImgUrl(googleUserInfo.getPicture())
                 .loginType(LoginType.GOOGLE)
+                .userType(UserType.USER)
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -134,11 +137,13 @@ public class LoginController {
             UserResponseDto.builder()
                 .accessToken(token.get("accessToken").toString())
                 .refreshToken(token.get("refreshToken").toString())
-                .userCode(user.getCode())
+                .code(user.getCode())
                 .name(user.getName())
                 .email(user.getEmail())
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
+                .userType(user.getUserType())
+                // TODO : 고객센터 채팅방 코드 추가
                 .build();
 
         return ResponseEntity.ok(
