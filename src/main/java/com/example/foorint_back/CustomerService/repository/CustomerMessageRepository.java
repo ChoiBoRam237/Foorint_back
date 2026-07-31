@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface CustomerMessageRepository extends JpaRepository<CustomerMessage, Long> {
     List<CustomerMessage> findByCustomerRoom_Code(Long customerRoomCode);
-    Optional<CustomerMessage> findFirstByChatRoom_CodeAndTypeOrderByCreatedAtDesc(Long customerRoomCode);
+    Optional<CustomerMessage> findFirstByCustomerRoom_CodeOrderByCreatedAtDesc(Long customerRoomCode);
     Long countByCustomerRoom_CodeAndCodeGreaterThan(Long customerRoomCode, Long code);
     void deleteByCustomerRoom_Code(Long customerRoomCode);
 }

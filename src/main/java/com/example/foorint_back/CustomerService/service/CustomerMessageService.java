@@ -119,7 +119,7 @@ public class CustomerMessageService {
     @Transactional // 마지막 메시지 조회 Service
     public CustomerMessageResponseDto findLastMessage(Long customerRoomCode) {
         return customerMessageRepository
-                .findFirstByChatRoom_CodeAndTypeOrderByCreatedAtDesc(customerRoomCode)
+                .findFirstByCustomerRoom_CodeOrderByCreatedAtDesc(customerRoomCode)
                 .map(item -> CustomerMessageResponseDto.builder()
                     .code(item.getCode())
                     .message(item.getMessage())

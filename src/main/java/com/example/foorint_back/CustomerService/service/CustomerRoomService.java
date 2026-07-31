@@ -3,7 +3,6 @@ package com.example.foorint_back.CustomerService.service;
 import com.example.foorint_back.Common.exception.CustomException;
 import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.CustomerService.dto.response.CustomerListResponseDto;
-import com.example.foorint_back.CustomerService.dto.response.CustomerMessageResponseDto;
 import com.example.foorint_back.CustomerService.entity.CustomerRoom;
 import com.example.foorint_back.CustomerService.repository.CustomerRoomRepository;
 import com.example.foorint_back.User.dto.response.UserResponseDto;
@@ -58,7 +57,7 @@ public class CustomerRoomService {
             return Collections.emptyList();
         }
 
-        List<CustomerRoom> customerRoomList = customerRoomRepository.findAll();
+        List<CustomerRoom> customerRoomList = customerRoomRepository.findRoomsHasUserMessage(UserRole.ADMIN);
 
         List<CustomerListResponseDto> responseDto = customerRoomList.stream()
             .map(item -> CustomerListResponseDto.builder()

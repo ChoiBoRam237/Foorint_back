@@ -48,7 +48,7 @@ public class CustomerServiceController {
             )
         )
     })
-    @PostMapping("")
+    @PostMapping("/room")
     public ResponseEntity<CommonApiResponse<CommonResponse>> generateRoom(
         @Parameter(hidden = true) @AuthenticationPrincipal User user
     ) {

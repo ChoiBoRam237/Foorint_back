@@ -77,8 +77,9 @@ public class LoginController {
         }
 
         Map<String, Object> token = jwtService.createToken(user.getCode(), user.getEmail());
-        CustomerRoom customerRoom = customerRoomRepository.findByUser_Code(user.getCode())
-            .orElseThrow(() -> new CustomException(ErrorCode.CUSTOMER_ROOM_NOT_FOUND));
+        Long customerRoomCode = customerRoomRepository.findByUser_Code(user.getCode())
+            .map(CustomerRoom::getCode)
+            .orElse(null);
 
         UserResponseDto responseDto =
             UserResponseDto.builder()
@@ -90,7 +91,7 @@ public class LoginController {
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
                 .userRole(user.getUserRole())
-                .customerRoomCode(customerRoom.getCode())
+                .customerRoomCode(customerRoomCode)
                 .build();
 
         return ResponseEntity.ok(
@@ -136,8 +137,9 @@ public class LoginController {
         }
 
         Map<String, Object> token = jwtService.createToken(user.getCode(), user.getEmail());
-        CustomerRoom customerRoom = customerRoomRepository.findByUser_Code(user.getCode())
-            .orElseThrow(() -> new CustomException(ErrorCode.CUSTOMER_ROOM_NOT_FOUND));
+        Long customerRoomCode = customerRoomRepository.findByUser_Code(user.getCode())
+            .map(CustomerRoom::getCode)
+            .orElse(null);
 
         UserResponseDto responseDto =
             UserResponseDto.builder()
@@ -149,7 +151,7 @@ public class LoginController {
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
                 .userRole(user.getUserRole())
-                .customerRoomCode(customerRoom.getCode())
+                .customerRoomCode(customerRoomCode)
                 .build();
 
         return ResponseEntity.ok(
