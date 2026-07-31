@@ -28,6 +28,13 @@ public class CustomerRoomService {
     public CustomerRoom generateRoom(Long userCode) {
         User user = userRepository.findById(userCode)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        Boolean existsCustomerRoom = customerRoomRepository.existsByUser_Code(userCode);
+
+        // 이미 만들어진 채팅방이 있을 경우
+        if (existsCustomerRoom) {
+            return customerRoomRepository.findByUser_Code(userCode)
+                .orElseThrow(() -> new CustomException(ErrorCode.CUSTOMER_ROOM_NOT_FOUND));
+        }
 
         // 고객센터 채팅방 생성
         CustomerRoom customerRoom = CustomerRoom.builder()

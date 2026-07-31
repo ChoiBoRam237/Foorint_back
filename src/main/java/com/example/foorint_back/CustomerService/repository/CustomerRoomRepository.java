@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface CustomerRoomRepository extends JpaRepository<CustomerRoom, Long> {
     Optional<CustomerRoom> findByUser_Code(Long userCode);
+    Boolean existsByUser_Code(Long userCode);
 }
