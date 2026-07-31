@@ -3,6 +3,8 @@ package com.example.foorint_back.Login.controller;
 import com.example.foorint_back.Common.exception.CustomException;
 import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.Common.response.CommonApiResponse;
+import com.example.foorint_back.CustomerService.entity.CustomerRoom;
+import com.example.foorint_back.CustomerService.repository.CustomerRoomRepository;
 import com.example.foorint_back.Jwt.service.JwtService;
 import com.example.foorint_back.Login.dto.request.GoogleRequestDto;
 import com.example.foorint_back.Login.dto.request.KakaoRequestDto;
@@ -34,12 +36,12 @@ import java.util.Map;
 @RequestMapping("/v3/api/login")
 @Tag(name = "Login", description = "로그인 관련 API")
 public class LoginController {
+    private final UserRepository userRepository;
+    private final CustomerRoomRepository customerRoomRepository;
     private final KakaoService kakaoService;
     private final GoogleService googleService;
     private final UserService userService;
     private final JwtService jwtService;
-
-    private final UserRepository userRepository;
 
     @Operation(summary = "카카오 로그인 API", description = "카카오 로그인 후 code로 사용자 정보를 가져옵니다.")
     @ApiResponses({
@@ -75,6 +77,8 @@ public class LoginController {
         }
 
         Map<String, Object> token = jwtService.createToken(user.getCode(), user.getEmail());
+        CustomerRoom customerRoom = customerRoomRepository.findByUser_Code(user.getCode())
+            .orElseThrow(() -> new CustomException(ErrorCode.CUSTOMER_ROOM_NOT_FOUND));
 
         UserResponseDto responseDto =
             UserResponseDto.builder()
@@ -86,7 +90,7 @@ public class LoginController {
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
                 .userRole(user.getUserRole())
-                // TODO : 고객센터 채팅방 코드 추가
+                .customerRoomCode(customerRoom.getCode())
                 .build();
 
         return ResponseEntity.ok(
@@ -132,6 +136,8 @@ public class LoginController {
         }
 
         Map<String, Object> token = jwtService.createToken(user.getCode(), user.getEmail());
+        CustomerRoom customerRoom = customerRoomRepository.findByUser_Code(user.getCode())
+            .orElseThrow(() -> new CustomException(ErrorCode.CUSTOMER_ROOM_NOT_FOUND));
 
         UserResponseDto responseDto =
             UserResponseDto.builder()
@@ -143,7 +149,7 @@ public class LoginController {
                 .profileImgUrl(user.getProfileImgUrl())
                 .loginType(user.getLoginType())
                 .userRole(user.getUserRole())
-                // TODO : 고객센터 채팅방 코드 추가
+                .customerRoomCode(customerRoom.getCode())
                 .build();
 
         return ResponseEntity.ok(
