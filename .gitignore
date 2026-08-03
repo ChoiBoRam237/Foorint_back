@@ -37,3 +37,4 @@ out/
 .vscode/
 
 !**/src/main/resources/application.properties
+!**/src/main/resources/foorint-43915-firebase-adminsdk-fbsvc-57fcc69fe7.json
