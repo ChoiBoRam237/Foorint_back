@@ -69,7 +69,7 @@ public class CustomerServiceController {
     }
 
     @Operation(summary = "채팅 메시지 전송 API", description = "메시지를 전송합니다.")
-    @MessageMapping("/send/{chatRoomCode}")
+    @MessageMapping("/send/{customerRoomCode}")
     public void sendMessage(
         @DestinationVariable Long customerRoomCode,
         @Payload CustomerMessageRequestDto dto
