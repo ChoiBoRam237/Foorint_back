@@ -16,4 +16,8 @@ public class KakaoRequestDto {
     @NotNull(message = "accessToken은 필수입니다.")
     @Schema(name = "accessToken", example = "dfagadgda")
     String accessToken;
+
+    @NotNull(message = "FCM 토큰은 필수입니다.")
+    @Schema(description = "FCM 토큰", example = "fcmToken")
+    private String fcmToken;
 }

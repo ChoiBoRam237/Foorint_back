@@ -45,6 +45,7 @@ public class UserService {
                     .profileImgUrl(userInfo.getProfileImgUrl())
                     .loginType(userInfo.getLoginType())
                     .userRole(UserRole.USER)
+                    .fcmToken(userInfo.getFcmToken())
                     .build();
 
                 return userRepository.save(user);

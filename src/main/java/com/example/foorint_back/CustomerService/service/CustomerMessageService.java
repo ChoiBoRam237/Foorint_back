@@ -8,6 +8,7 @@ import com.example.foorint_back.CustomerService.entity.CustomerMessage;
 import com.example.foorint_back.CustomerService.entity.CustomerRoom;
 import com.example.foorint_back.CustomerService.repository.CustomerMessageRepository;
 import com.example.foorint_back.CustomerService.repository.CustomerRoomRepository;
+import com.example.foorint_back.FcmToken.service.FcmTokenService;
 import com.example.foorint_back.User.dto.response.UserResponseDto;
 import com.example.foorint_back.User.entity.User;
 import com.example.foorint_back.User.enums.UserRole;
@@ -23,10 +24,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomerMessageService {
     private final SimpMessagingTemplate simpMessagingTemplate;
+    private final CustomerRoomSessionManager customerRoomSessionManager;
 
     private final UserRepository userRepository;
     private final CustomerRoomRepository customerRoomRepository;
     private final CustomerMessageRepository customerMessageRepository;
+    private final FcmTokenService fcmTokenService;
 
     @Transactional // 메시지 전송 Service
     public void sendMessage(Long customerRoomCode, CustomerMessageRequestDto dto) {
@@ -62,6 +65,29 @@ public class CustomerMessageService {
             .createdAt(customerMessage.getCreatedAt())
             .build();
         simpMessagingTemplate.convertAndSend("/sub/room/" + customerRoomCode, responseDto);
+
+        // FCM 푸시 알림 처리
+        User receiver;
+
+        if (user.getUserRole() == UserRole.ADMIN) {
+            // 관리자가 보낸 경우 -> 고객
+            receiver = customerRoom.getUser();
+        } else {
+            // 고객이 보낸 경우 -> 관리자
+            receiver = userRepository.findByUserRole(UserRole.ADMIN)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        }
+
+        boolean receiverInRoom = customerRoomSessionManager.isInRoom(customerRoomCode, receiver.getCode());
+        String fcmToken = fcmTokenService.getFcmToken(receiver.getCode());
+
+        if (!receiverInRoom && fcmToken != null) {
+            fcmTokenService.send(
+                fcmToken,
+                user.getUserRole() == UserRole.ADMIN ? "푸린트 관리자" : user.getName() ,
+                customerMessage.getMessage()
+            );
+        }
     }
 
     @Transactional // 웰컴 메시지 전송 Service

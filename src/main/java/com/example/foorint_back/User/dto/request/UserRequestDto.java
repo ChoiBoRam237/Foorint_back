@@ -37,4 +37,8 @@ public class UserRequestDto {
     @NotNull(message = "유저 타입은 필수입니다.")
     @Schema(description = "USER인지, ADMIN인지 구분값", example = "USER")
     private UserRole userRole;
+
+    @NotNull(message = "FCM 토큰은 필수입니다.")
+    @Schema(description = "FCM 토큰", example = "fcmToken")
+    private String fcmToken;
 }

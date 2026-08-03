@@ -23,8 +23,8 @@ public class StompInterceptor implements ChannelInterceptor {
 
     @Override
     public Message<?> preSend(
-            Message<?> message,
-            MessageChannel channel
+        Message<?> message,
+        MessageChannel channel
     ) {
 
         StompHeaderAccessor accessor =
@@ -52,9 +52,9 @@ public class StompInterceptor implements ChannelInterceptor {
             UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(user, null, Collections.emptyList());
 
+            accessor.getSessionAttributes().put("userCode", userCode);
             accessor.setUser(auth);
         }
-
 
         return message;
     }

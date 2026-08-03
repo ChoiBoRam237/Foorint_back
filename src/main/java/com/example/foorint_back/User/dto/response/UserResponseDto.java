@@ -38,4 +38,7 @@ public class UserResponseDto {
 
     @Schema(name = "customerRoomCode", example = "1")
     private Long customerRoomCode; // 고객센터 채팅방 코드
+
+    @Schema(name = "fcmToken", example = "fcmToken")
+    private String fcmToken;
 }

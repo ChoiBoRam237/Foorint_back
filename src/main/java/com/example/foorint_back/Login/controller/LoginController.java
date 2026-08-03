@@ -72,6 +72,7 @@ public class LoginController {
                 .profileImgUrl(kakaoUserInfo.getKakaoAccount().getProfile().getProfileImageUrl())
                 .loginType(LoginType.KAKAO)
                 .userRole(UserRole.USER)
+                .fcmToken(dto.getFcmToken())
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -92,6 +93,7 @@ public class LoginController {
                 .loginType(user.getLoginType())
                 .userRole(user.getUserRole())
                 .customerRoomCode(customerRoomCode)
+                .fcmToken(user.getFcmToken())
                 .build();
 
         return ResponseEntity.ok(
@@ -132,6 +134,7 @@ public class LoginController {
                 .profileImgUrl(googleUserInfo.getPicture())
                 .loginType(LoginType.GOOGLE)
                 .userRole(UserRole.USER)
+                .fcmToken(dto.getFcmToken())
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -152,6 +155,7 @@ public class LoginController {
                 .loginType(user.getLoginType())
                 .userRole(user.getUserRole())
                 .customerRoomCode(customerRoomCode)
+                .fcmToken(user.getFcmToken())
                 .build();
 
         return ResponseEntity.ok(

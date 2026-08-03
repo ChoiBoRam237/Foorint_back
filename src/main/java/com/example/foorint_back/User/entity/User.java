@@ -39,4 +39,7 @@ public class User extends BaseTime {
 
     @Column(nullable = false)
     private UserRole userRole; // user or admin
+
+    @Column(nullable = false)
+    private String fcmToken;
 }

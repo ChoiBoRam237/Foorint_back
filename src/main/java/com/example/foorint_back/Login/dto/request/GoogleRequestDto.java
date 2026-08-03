@@ -16,4 +16,8 @@ public class GoogleRequestDto {
     @NotNull(message = "idToken은 필수입니다.")
     @Schema(name = "idToken", example = "dfagadgda")
     String idToken;
+
+    @NotNull(message = "FCM 토큰은 필수입니다.")
+    @Schema(description = "FCM 토큰", example = "fcmToken")
+    private String fcmToken;
 }
