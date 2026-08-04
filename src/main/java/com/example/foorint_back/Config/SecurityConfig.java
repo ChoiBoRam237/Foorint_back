@@ -1,7 +1,6 @@
-package com.example.foorint_back;
+package com.example.foorint_back.Config;
 
 import com.example.foorint_back.Jwt.JwtAuthenticationFilter;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

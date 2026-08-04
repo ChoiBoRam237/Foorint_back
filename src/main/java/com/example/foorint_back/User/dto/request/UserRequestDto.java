@@ -41,4 +41,8 @@ public class UserRequestDto {
     @NotNull(message = "FCM 토큰은 필수입니다.")
     @Schema(description = "FCM 토큰", example = "fcmToken")
     private String fcmToken;
+
+    @NotNull(message = "알림 수신 여부는 필수입니다.")
+    @Schema(description = "알림 수신 여부", example = "true")
+    private Boolean notificationEnabled;
 }

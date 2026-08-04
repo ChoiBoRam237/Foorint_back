@@ -1,4 +1,4 @@
-package com.example.foorint_back;
+package com.example.foorint_back.Config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;

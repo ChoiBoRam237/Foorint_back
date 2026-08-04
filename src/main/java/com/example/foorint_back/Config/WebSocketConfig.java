@@ -1,4 +1,4 @@
-package com.example.foorint_back;
+package com.example.foorint_back.Config;
 
 import com.example.foorint_back.Stomp.StompInterceptor;
 import lombok.RequiredArgsConstructor;

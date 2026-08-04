@@ -110,6 +110,29 @@ public class UserController {
         );
     }
 
+    @Operation(summary = "푸시 알림 수신 여부 업데이트 API", description = "푸시 알림 수신 여부 업데이트를 합니다.")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "푸시 알림 수신 여부 업데이트 성공"
+        )
+    })
+    @PatchMapping("/update/notification")
+    public ResponseEntity<CommonApiResponse<?>> updateNotificationEnabled(
+        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @RequestParam(defaultValue = "false") Boolean notificationEnabled
+    ) {
+        userService.updateNotificationEnabled(user.getCode(), notificationEnabled);
+
+        return ResponseEntity.ok(
+            CommonApiResponse.builder()
+                .success(true)
+                .message("푸시 알림 수신 여부 업데이트 성공")
+                .build()
+        );
+    }
+
+
     @Operation(summary = "계정 탈퇴 API", description = "계정 탈퇴를 할 경우 유저와 관련된 모든 정보는 삭제됩니다.")
     @ApiResponses({
         @ApiResponse(

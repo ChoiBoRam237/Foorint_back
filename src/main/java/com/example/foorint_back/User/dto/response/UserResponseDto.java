@@ -41,4 +41,7 @@ public class UserResponseDto {
 
     @Schema(name = "fcmToken", example = "fcmToken")
     private String fcmToken;
+
+    @Schema(name = "notificationEnabled", example = "true")
+    private Boolean notificationEnabled;
 }

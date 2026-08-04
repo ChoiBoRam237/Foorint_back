@@ -1,7 +1,5 @@
 package com.example.foorint_back.Login.controller;
 
-import com.example.foorint_back.Common.exception.CustomException;
-import com.example.foorint_back.Common.exception.ErrorCode;
 import com.example.foorint_back.Common.response.CommonApiResponse;
 import com.example.foorint_back.CustomerService.entity.CustomerRoom;
 import com.example.foorint_back.CustomerService.repository.CustomerRoomRepository;
@@ -30,6 +28,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
@@ -59,11 +58,15 @@ public class LoginController {
     public ResponseEntity<CommonApiResponse<UserResponseDto>> kakaoLogin(@RequestBody KakaoRequestDto dto) {
         KakaoUserInfoResponseDto kakaoUserInfo = kakaoService.getUserInfo(dto.getAccessToken());
         User user;
+        Optional<User> optionalUser = userRepository.findBySocialId(String.valueOf(kakaoUserInfo.getId()));
 
         // 유저 정보가 DB에 저장되어 있으면 새로 저장하지 않고 바로 유저 정보 전달
-        if (userRepository.findBySocialId(String.valueOf(kakaoUserInfo.getId())).isPresent()) {
-            user = userRepository.findBySocialId(String.valueOf(kakaoUserInfo.getId()))
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        if (optionalUser.isPresent()) {
+            user = optionalUser.get();
+            // FCM 토큰, 알림 수신 여부 업데이트
+            user.setFcmToken(dto.getFcmToken());
+            user.setNotificationEnabled(dto.getNotificationEnabled());
+            userRepository.save(user);
         } else {
             UserRequestDto requestDto = UserRequestDto.builder()
                 .socialId(String.valueOf(kakaoUserInfo.getId()))
@@ -73,6 +76,7 @@ public class LoginController {
                 .loginType(LoginType.KAKAO)
                 .userRole(UserRole.USER)
                 .fcmToken(dto.getFcmToken())
+                .notificationEnabled(dto.getNotificationEnabled())
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -94,6 +98,7 @@ public class LoginController {
                 .userRole(user.getUserRole())
                 .customerRoomCode(customerRoomCode)
                 .fcmToken(user.getFcmToken())
+                .notificationEnabled(dto.getNotificationEnabled())
                 .build();
 
         return ResponseEntity.ok(
@@ -121,11 +126,15 @@ public class LoginController {
     public ResponseEntity<CommonApiResponse<UserResponseDto>> googleLogin(@RequestBody GoogleRequestDto dto) throws Exception {
         GoogleUserInfoResponseDto googleUserInfo = googleService.getUserInfo(dto.getIdToken());
         User user;
+        Optional<User> optionalUser = userRepository.findBySocialId(googleUserInfo.getGoogleId());
 
         // 유저 정보가 DB에 저장되어 있으면 새로 저장하지 않고 바로 유저 정보 전달
-        if (userRepository.findBySocialId(googleUserInfo.getGoogleId()).isPresent()) {
-            user = userRepository.findBySocialId(googleUserInfo.getGoogleId())
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        if (optionalUser.isPresent()) {
+            user = optionalUser.get();
+            // FCM 토큰, 알림 수신 여부 업데이트
+            user.setFcmToken(dto.getFcmToken());
+            user.setNotificationEnabled(dto.getNotificationEnabled());
+            userRepository.save(user);
         } else {
             UserRequestDto requestDto = UserRequestDto.builder()
                 .socialId(googleUserInfo.getGoogleId())
@@ -135,6 +144,7 @@ public class LoginController {
                 .loginType(LoginType.GOOGLE)
                 .userRole(UserRole.USER)
                 .fcmToken(dto.getFcmToken())
+                .notificationEnabled(dto.getNotificationEnabled())
                 .build();
             user = userService.loginOrRegister(requestDto);
         }
@@ -156,6 +166,7 @@ public class LoginController {
                 .userRole(user.getUserRole())
                 .customerRoomCode(customerRoomCode)
                 .fcmToken(user.getFcmToken())
+                .notificationEnabled(dto.getNotificationEnabled())
                 .build();
 
         return ResponseEntity.ok(

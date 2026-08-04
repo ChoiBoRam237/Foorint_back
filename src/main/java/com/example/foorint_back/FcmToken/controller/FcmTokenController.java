@@ -35,11 +35,11 @@ public class FcmTokenController {
     })
     @PostMapping("/send")
     public ResponseEntity<CommonApiResponse<?>> sendPush(
-        @Parameter(hidden = true) @AuthenticationPrincipal User user,
+        @RequestParam Long userCode,
         @RequestParam String title,
         @RequestParam String body
     ) {
-        User userInfo = userRepository.findById(user.getCode())
+        User userInfo = userRepository.findById(userCode)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
         fcmTokenService.send(userInfo.getFcmToken(), title, body);
 

@@ -84,8 +84,8 @@ public class CustomerMessageService {
         if (!receiverInRoom && fcmToken != null) {
             fcmTokenService.send(
                 fcmToken,
-                user.getUserRole() == UserRole.ADMIN ? "푸린트 관리자" : user.getName() ,
-                customerMessage.getMessage()
+                user.getUserRole() == UserRole.ADMIN ? "푸린트 관리자" : user.getName(),
+                "새로운 메시지가 왔습니다!"
             );
         }
     }
@@ -166,14 +166,18 @@ public class CustomerMessageService {
         CustomerRoom customerRoom = customerRoomRepository.findById(customerRoomCode)
             .orElseThrow(() -> new CustomException(ErrorCode.CUSTOMER_ROOM_NOT_FOUND));
 
-        Long lastReadMessageCode = customerRoom.getLastReadMessage().getCode();
-
         // 한번도 읽은 적이 없는 경우
-        if (lastReadMessageCode == null) {
-            return (long) customerMessageList.size();
+        if (customerRoom.getLastReadMessage() == null) {
+            return (long) customerMessageList.size() - 2;
         }
 
-        return customerMessageRepository.countByCustomerRoom_CodeAndCodeGreaterThan(customerRoomCode, lastReadMessageCode);
+        Long lastReadMessageCode = customerRoom.getLastReadMessage().getCode();
+
+        return customerMessageRepository
+                .countByCustomerRoom_CodeAndCodeGreaterThan(
+                    customerRoomCode,
+                    lastReadMessageCode
+                );
     }
 
     @Transactional // 마지막으로 읽은 메시지 업데이트 Service

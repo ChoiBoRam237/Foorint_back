@@ -46,6 +46,7 @@ public class UserService {
                     .loginType(userInfo.getLoginType())
                     .userRole(UserRole.USER)
                     .fcmToken(userInfo.getFcmToken())
+                    .notificationEnabled(userInfo.getNotificationEnabled())
                     .build();
 
                 return userRepository.save(user);
@@ -142,6 +143,13 @@ public class UserService {
             .toList();
 
         return responseDto;
+    }
+
+    @Transactional // 푸시 알림 수신 여부 업데이트 Service
+    public void updateNotificationEnabled(Long userCode, Boolean notificationEnabled) {
+        User user = userRepository.findById(userCode)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+        user.setNotificationEnabled(notificationEnabled);
     }
 
     @Transactional // 계정 탈퇴 Service

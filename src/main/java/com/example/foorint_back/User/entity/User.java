@@ -5,14 +5,12 @@ import com.example.foorint_back.User.enums.LoginType;
 import com.example.foorint_back.User.enums.UserRole;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -41,5 +39,8 @@ public class User extends BaseTime {
     private UserRole userRole; // user or admin
 
     @Column(nullable = false)
-    private String fcmToken;
+    private String fcmToken; // FCM 토큰
+
+    @Column(nullable = false)
+    private Boolean notificationEnabled; // 알림 수신 여부
 }
